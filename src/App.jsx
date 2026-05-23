@@ -16,8 +16,8 @@ function App() {
       {!isWorkspace && !isAuth && (
         <footer className="public-footer">
           <div className="public-footer-inner">
-            <div>
-              <strong>Averon Drive</strong>
+            <div className="footer-brand">
+              <img src="/Averon Drive Logo.png" alt="Averon Drive" />
               <p>© 2026 Averon Drive Mobility. All rights reserved.</p>
             </div>
             <nav className="footer-links">

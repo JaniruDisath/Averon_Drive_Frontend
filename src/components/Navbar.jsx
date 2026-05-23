@@ -15,20 +15,12 @@ function Navbar() {
     <header className="site-header">
       <div className="container navbar">
         <Link to="/" className="brand">
-          <span className="brand-mark">
-            <span className="material-symbols-outlined">directions_car</span>
-          </span>
-          <div>
-            <strong>Averon Drive</strong>
-            <small>Premium Mobility</small>
-          </div>
+          <img className="brand-wordmark" src="/Averon Drive Logo.png" alt="Averon Drive" />
         </Link>
 
         <nav className="nav-links">
           <NavLink to="/">Home</NavLink>
           <NavLink to="/vehicles">Fleet</NavLink>
-          <a href="/#deals">Deals</a>
-          <a href="/#how-it-works">How it Works</a>
           {isAuthenticated ? (
             <>
               <NavLink to={dashboardPath}>Dashboard</NavLink>
@@ -39,9 +31,11 @@ function Navbar() {
             </>
           ) : (
             <>
-              <NavLink to="/login">Login</NavLink>
-              <NavLink to="/register" className="button primary-button">
+              <NavLink to="/register" className="button nav-register-button">
                 Register
+              </NavLink>
+              <NavLink to="/login" className="button nav-login-button">
+                Login
               </NavLink>
             </>
           )}

@@ -14,19 +14,36 @@ const initialForm = {
   role: "FRONT_DESK",
 };
 
-function UserManagementPage() {
+const roleIcons = {
+  CUSTOMER: "person",
+  FRONT_DESK: "support_agent",
+  MECHANIC: "engineering",
+  CLEANER: "cleaning_services",
+  MANAGER: "admin_panel_settings",
+  OWNER: "workspace_premium",
+  ADMIN: "shield_person",
+};
+
+function UserManagementPage({ mode = "staff" }) {
+  const isCustomerMode = mode === "customers";
   const [users, setUsers] = useState([]);
   const [formData, setFormData] = useState(initialForm);
   const [roleDrafts, setRoleDrafts] = useState({});
+  const [selectedRole, setSelectedRole] = useState("ALL");
+  const [isUserModalOpen, setIsUserModalOpen] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
   const loadUsers = async () => {
     try {
       const response = await apiClient.get("/users");
-      setUsers(response.data);
+      const filteredUsers = response.data.filter((user) =>
+        isCustomerMode ? user.role === "CUSTOMER" : user.role !== "CUSTOMER"
+      );
+
+      setUsers(filteredUsers);
       setRoleDrafts(
-        response.data.reduce((drafts, user) => {
+        filteredUsers.reduce((drafts, user) => {
           drafts[user.id] = user.role;
           return drafts;
         }, {})
@@ -38,11 +55,23 @@ function UserManagementPage() {
 
   useEffect(() => {
     loadUsers();
-  }, []);
+  }, [isCustomerMode]);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
     setFormData((current) => ({ ...current, [name]: value }));
+  };
+
+  const openCreateModal = () => {
+    setFormData(initialForm);
+    setError("");
+    setMessage("");
+    setIsUserModalOpen(true);
+  };
+
+  const closeUserModal = () => {
+    setFormData(initialForm);
+    setIsUserModalOpen(false);
   };
 
   const handleSubmit = async (event) => {
@@ -53,7 +82,7 @@ function UserManagementPage() {
     try {
       await apiClient.post("/users", formData);
       setMessage("Staff user created successfully.");
-      setFormData(initialForm);
+      closeUserModal();
       loadUsers();
     } catch (requestError) {
       setError(getErrorMessage(requestError, "Unable to create user."));
@@ -79,32 +108,52 @@ function UserManagementPage() {
   };
 
   const columns = [
-    { header: "Name", accessor: "fullName" },
+    {
+      header: "Name",
+      render: (row) => (
+        <div className="user-name-cell">
+          <span className="role-avatar" title={row.role.replaceAll("_", " ")}>
+            <span className="material-symbols-outlined" aria-hidden="true">
+              {roleIcons[row.role] || "person"}
+            </span>
+          </span>
+          <span>{row.fullName}</span>
+        </div>
+      ),
+    },
     { header: "Email", accessor: "email" },
     { header: "Phone", accessor: "phone" },
     { header: "Created", render: (row) => formatDate(row.createdAt) },
     {
       header: "Role",
-      render: (row) => (
-        <div className="table-actions">
-          <select
-            className="inline-select"
-            value={roleDrafts[row.id] || row.role}
-            onChange={(event) =>
-              setRoleDrafts((current) => ({ ...current, [row.id]: event.target.value }))
-            }
-          >
-            {["CUSTOMER", ...staffRoles].map((role) => (
-              <option key={role} value={role}>
-                {role}
-              </option>
-            ))}
-          </select>
-          <button type="button" className="button small-button" onClick={() => updateRole(row.id)}>
-            Save Role
-          </button>
-        </div>
-      ),
+      render: (row) =>
+        isCustomerMode ? (
+          <span className="role-chip">
+            <span className="material-symbols-outlined" aria-hidden="true">
+              person
+            </span>
+            Customer
+          </span>
+        ) : (
+          <div className="table-actions">
+            <select
+              className="inline-select"
+              value={roleDrafts[row.id] || row.role}
+              onChange={(event) =>
+                setRoleDrafts((current) => ({ ...current, [row.id]: event.target.value }))
+              }
+            >
+              {staffRoles.map((role) => (
+                <option key={role} value={role}>
+                  {role}
+                </option>
+              ))}
+            </select>
+            <button type="button" className="button small-button" onClick={() => updateRole(row.id)}>
+              Save Role
+            </button>
+          </div>
+        ),
     },
     {
       header: "Status",
@@ -116,35 +165,83 @@ function UserManagementPage() {
     },
   ];
 
+  const visibleUsers =
+    isCustomerMode || selectedRole === "ALL"
+      ? users
+      : users.filter((user) => user.role === selectedRole);
+
   return (
     <DashboardLayout
-      title="User Management"
-      subtitle="Create staff accounts, assign roles, and activate or deactivate users."
+      title={isCustomerMode ? "Customer Management" : "Staff Management"}
+      action={
+        !isCustomerMode && (
+          <button type="button" className="button primary-button" onClick={openCreateModal}>
+            <span className="material-symbols-outlined" aria-hidden="true">
+              add
+            </span>
+            Create User
+          </button>
+        )
+      }
     >
       {message && <div className="alert success-alert">{message}</div>}
       {error && <div className="alert error-alert">{error}</div>}
 
-      <section className="panel">
-        <div className="section-header">
-          <div>
-            <h2>Create Staff User</h2>
-            <p>Create an account for front desk, mechanic, cleaner, management, or admin users.</p>
-          </div>
+      {!isCustomerMode && isUserModalOpen && (
+        <div className="modal-overlay" role="presentation" onMouseDown={closeUserModal}>
+          <section
+            className="modal-card user-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="user-modal-title"
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            <div className="modal-header">
+              <div>
+                <h2 id="user-modal-title">Create Staff User</h2>
+              </div>
+              <button type="button" className="icon-button modal-close-button" aria-label="Close form" onClick={closeUserModal}>
+                <span className="material-symbols-outlined" aria-hidden="true">
+                  close
+                </span>
+              </button>
+            </div>
+
+            <form className="form-grid" onSubmit={handleSubmit}>
+              <FormInput label="Full Name" name="fullName" value={formData.fullName} onChange={handleChange} required />
+              <FormInput label="Email" name="email" type="email" value={formData.email} onChange={handleChange} required />
+              <FormInput label="Phone" name="phone" value={formData.phone} onChange={handleChange} required />
+              <FormInput label="Password" name="password" type="password" value={formData.password} onChange={handleChange} required />
+              <FormInput label="Role" name="role" type="select" value={formData.role} onChange={handleChange} options={staffRoles} required />
+              <div className="button-row modal-actions">
+                <button type="submit" className="button primary-button">
+                  Create User
+                </button>
+                <button type="button" className="button ghost-button" onClick={closeUserModal}>
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </section>
         </div>
-        <form className="form-grid" onSubmit={handleSubmit}>
-          <FormInput label="Full Name" name="fullName" value={formData.fullName} onChange={handleChange} required />
-          <FormInput label="Email" name="email" type="email" value={formData.email} onChange={handleChange} required />
-          <FormInput label="Phone" name="phone" value={formData.phone} onChange={handleChange} required />
-          <FormInput label="Password" name="password" type="password" value={formData.password} onChange={handleChange} required />
-          <FormInput label="Role" name="role" type="select" value={formData.role} onChange={handleChange} options={staffRoles} required />
-          <button type="submit" className="button primary-button">
-            Create User
-          </button>
-        </form>
-      </section>
+      )}
 
       <section className="panel">
-        <DataTable columns={columns} rows={users} />
+        {!isCustomerMode && (
+          <div className="role-filter-bar" aria-label="Filter staff by role">
+            {["ALL", ...staffRoles].map((role) => (
+              <button
+                key={role}
+                type="button"
+                className={`role-filter-button ${selectedRole === role ? "active" : ""}`}
+                onClick={() => setSelectedRole(role)}
+              >
+                {role === "ALL" ? "All" : role.replaceAll("_", " ")}
+              </button>
+            ))}
+          </div>
+        )}
+        <DataTable columns={columns} rows={visibleUsers} />
       </section>
     </DashboardLayout>
   );

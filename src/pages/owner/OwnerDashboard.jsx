@@ -45,22 +45,18 @@ function OwnerDashboard() {
   );
 
   return (
-    <DashboardLayout
-      title="Owner Dashboard"
-      subtitle="Business-level view of revenue, fleet utilization, and maintenance cost."
-    >
+    <DashboardLayout title="Owner Dashboard">
       <div className="summary-grid">
-        <SummaryCard title="Booking Revenue" value={formatCurrency(revenue.totalBookingRevenue)} caption="Total value of bookings" />
-        <SummaryCard title="Paid Revenue" value={formatCurrency(revenue.totalPaidAmount)} caption="Payments received so far" />
-        <SummaryCard title="Outstanding" value={formatCurrency(revenue.totalOutstandingAmount)} caption="Still not fully paid" />
-        <SummaryCard title="Maintenance Cost" value={formatCurrency(maintenanceCost)} caption="Total recorded service cost" />
+        <SummaryCard title="Booking Revenue" value={formatCurrency(revenue.totalBookingRevenue)} />
+        <SummaryCard title="Paid Revenue" value={formatCurrency(revenue.totalPaidAmount)} />
+        <SummaryCard title="Outstanding" value={formatCurrency(revenue.totalOutstandingAmount)} />
+        <SummaryCard title="Maintenance Cost" value={formatCurrency(maintenanceCost)} />
       </div>
 
       <section className="panel">
         <div className="section-header">
           <div>
             <h2>Fleet Utilization</h2>
-            <p>Vehicles sorted by booking activity.</p>
           </div>
         </div>
         <DataTable

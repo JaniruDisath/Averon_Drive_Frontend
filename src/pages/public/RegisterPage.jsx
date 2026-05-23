@@ -40,17 +40,13 @@ function RegisterPage() {
       <div className="auth-pane">
         <div className="auth-card">
           <div className="brand">
-            <span className="brand-mark">
-              <span className="material-symbols-outlined">directions_car</span>
-            </span>
+            <img className="brand-mark" src="/Logo.png" alt="" aria-hidden="true" />
             <div>
               <strong>Averon Drive</strong>
-              <small>Customer Registration</small>
             </div>
           </div>
 
           <h1>Create your customer account.</h1>
-          <p>Register once, then browse vehicles, submit booking requests, and track handover status from your portal.</p>
           {message && <div className="alert success-alert">{message}</div>}
           {error && <div className="alert error-alert">{error}</div>}
 
@@ -78,14 +74,7 @@ function RegisterPage() {
       </div>
 
       <div className="auth-visual">
-        <img
-          src="https://images.unsplash.com/photo-1517524008697-84bbe3c3fd98?auto=format&fit=crop&w=1100&q=80"
-          alt="Modern vehicle detail"
-        />
-        <div className="auth-visual-copy">
-          <h2>Designed for reliable trips.</h2>
-          <p>Keep your identity, license, branch preference, and upcoming reservations organized in one clean account.</p>
-        </div>
+        <img className="auth-brand-stamp" src="/Branding.png" alt="" aria-hidden="true" />
       </div>
     </section>
   );

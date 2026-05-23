@@ -4,30 +4,53 @@ import apiClient, { getErrorMessage } from "../../api/apiClient";
 import FormInput from "../../components/FormInput";
 import StatusBadge from "../../components/StatusBadge";
 import { useAuth } from "../../context/AuthContext";
-import { demoVehicles } from "../../utils/demoData";
-import { formatCurrency, formatLabel } from "../../utils/formatters";
+import { formatCurrency, formatDate, formatLabel } from "../../utils/formatters";
 
-const initialBookingForm = {
-  startDate: "2026-06-18",
-  endDate: "2026-06-21",
-  pickupNotes: "",
+const toDateInputValue = (date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
+
+const addDays = (dateValue, days) => {
+  const date = new Date(`${dateValue}T00:00:00`);
+  date.setDate(date.getDate() + days);
+  return toDateInputValue(date);
+};
+
+const createInitialBookingForm = () => {
+  const startDate = toDateInputValue(new Date());
+  return {
+    startDate,
+    endDate: addDays(startDate, 1),
+    pickupNotes: "",
+  };
 };
 
 function VehicleDetailsPage() {
   const { id } = useParams();
   const { user } = useAuth();
   const [vehicle, setVehicle] = useState(null);
-  const [bookingForm, setBookingForm] = useState(initialBookingForm);
+  const [isLoadingVehicle, setIsLoadingVehicle] = useState(true);
+  const [bookingForm, setBookingForm] = useState(createInitialBookingForm);
+  const [imageFailed, setImageFailed] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
     const loadVehicle = async () => {
+      setIsLoadingVehicle(true);
+      setImageFailed(false);
+      setError("");
       try {
         const response = await apiClient.get(`/vehicles/${id}`);
         setVehicle(response.data);
-      } catch {
-        setVehicle(demoVehicles.find((item) => item.id === Number(id)) || demoVehicles[2]);
+      } catch (requestError) {
+        setVehicle(null);
+        setError(getErrorMessage(requestError, "Unable to load vehicle details from the backend."));
+      } finally {
+        setIsLoadingVehicle(false);
       }
     };
 
@@ -36,18 +59,35 @@ function VehicleDetailsPage() {
 
   const rentalDays = useMemo(() => {
     if (!bookingForm.startDate || !bookingForm.endDate) {
-      return 3;
+      return 1;
     }
 
     const start = new Date(bookingForm.startDate);
     const end = new Date(bookingForm.endDate);
     const diff = Math.ceil((end - start) / 86400000);
-    return Number.isFinite(diff) && diff > 0 ? diff : 3;
+    return Number.isFinite(diff) && diff > 0 ? diff : 1;
   }, [bookingForm.endDate, bookingForm.startDate]);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
-    setBookingForm((current) => ({ ...current, [name]: value }));
+    setBookingForm((current) => {
+      if (name === "startDate") {
+        const startDate = value;
+        const minimumEndDate = addDays(startDate, 1);
+        return {
+          ...current,
+          startDate,
+          endDate: current.endDate < minimumEndDate ? minimumEndDate : current.endDate,
+        };
+      }
+
+      if (name === "endDate") {
+        const minimumEndDate = addDays(current.startDate, 1);
+        return { ...current, endDate: value < minimumEndDate ? minimumEndDate : value };
+      }
+
+      return { ...current, [name]: value };
+    });
   };
 
   const handleBooking = async (event) => {
@@ -61,19 +101,30 @@ function VehicleDetailsPage() {
         ...bookingForm,
       });
       setMessage("Booking request submitted successfully.");
-      setBookingForm(initialBookingForm);
+      setBookingForm(createInitialBookingForm());
     } catch (requestError) {
       setError(getErrorMessage(requestError, "Booking request failed."));
     }
   };
 
-  if (!vehicle) {
+  if (isLoadingVehicle) {
     return <div className="page-loader">Loading vehicle details...</div>;
+  }
+
+  if (!vehicle) {
+    return (
+      <div className="empty-state">
+        <p>{error || "Vehicle not found."}</p>
+        <Link to="/vehicles" className="button primary-button">
+          Back to Fleet
+        </Link>
+      </div>
+    );
   }
 
   const vehicleName = vehicle.name || `${vehicle.brand} ${vehicle.model}`;
   const subtotal = Number(vehicle.dailyRate) * rentalDays;
-  const fees = 2000;
+  const locationName = vehicle.location || "Branch";
 
   return (
     <div className="detail-layout">
@@ -92,7 +143,19 @@ function VehicleDetailsPage() {
         </section>
 
         <div className="detail-gallery">
-          <img src={vehicle.imageUrl || "https://placehold.co/900x600?text=Averon+Drive"} alt={vehicleName} className="detail-image" />
+          {vehicle.imageUrl && !imageFailed ? (
+            <img
+              src={vehicle.imageUrl}
+              alt={vehicleName}
+              className="detail-image"
+              referrerPolicy="no-referrer"
+              onError={() => setImageFailed(true)}
+            />
+          ) : (
+            <div className="vehicle-image-placeholder detail-image-placeholder" aria-label={`${vehicleName} image not available`}>
+              <span className="material-symbols-outlined">directions_car</span>
+            </div>
+          )}
         </div>
 
         <div className="chip-row">
@@ -118,20 +181,6 @@ function VehicleDetailsPage() {
         <section className="panel">
           <h2>About this vehicle</h2>
           <p>{vehicle.description}</p>
-          <div className="detail-grid">
-            <div>
-              <span>License Required</span>
-              <strong>Valid for 1+ year</strong>
-            </div>
-            <div>
-              <span>Payment</span>
-              <strong>Pay at branch</strong>
-            </div>
-            <div>
-              <span>Approval</span>
-              <strong>Staff review</strong>
-            </div>
-          </div>
         </section>
       </main>
 
@@ -146,16 +195,16 @@ function VehicleDetailsPage() {
             <span className="material-symbols-outlined">flight_land</span>
             <div>
               <span className="label-caps">Pick-up</span>
-              <strong>Colombo City Branch</strong>
-              <p>18 Jun 2026, 10:00 AM</p>
+              <strong>{locationName}</strong>
+              <p>{formatDate(bookingForm.startDate)}</p>
             </div>
           </div>
           <div className="route-item">
             <span className="material-symbols-outlined">flight_takeoff</span>
             <div>
               <span className="label-caps">Return</span>
-              <strong>Colombo City Branch</strong>
-              <p>21 Jun 2026, 10:00 AM</p>
+              <strong>{locationName}</strong>
+              <p>{formatDate(bookingForm.endDate)}</p>
             </div>
           </div>
         </div>
@@ -166,12 +215,8 @@ function VehicleDetailsPage() {
             <strong>{formatCurrency(subtotal)}</strong>
           </div>
           <div>
-            <span>Taxes & Fees</span>
-            <strong>{formatCurrency(fees)}</strong>
-          </div>
-          <div>
             <span>Total Estimate</span>
-            <strong>{formatCurrency(subtotal + fees)}</strong>
+            <strong>{formatCurrency(subtotal)}</strong>
           </div>
         </div>
 
@@ -180,8 +225,24 @@ function VehicleDetailsPage() {
 
         {user?.role === "CUSTOMER" ? (
           <form className="form-grid" onSubmit={handleBooking}>
-            <FormInput label="Start Date" name="startDate" type="date" value={bookingForm.startDate} onChange={handleChange} required />
-            <FormInput label="End Date" name="endDate" type="date" value={bookingForm.endDate} onChange={handleChange} required />
+            <FormInput
+              label="Start Date"
+              name="startDate"
+              type="date"
+              value={bookingForm.startDate}
+              onChange={handleChange}
+              min={toDateInputValue(new Date())}
+              required
+            />
+            <FormInput
+              label="End Date"
+              name="endDate"
+              type="date"
+              value={bookingForm.endDate}
+              onChange={handleChange}
+              min={addDays(bookingForm.startDate, 1)}
+              required
+            />
             <div className="form-full">
               <FormInput
                 label="Pickup Notes"

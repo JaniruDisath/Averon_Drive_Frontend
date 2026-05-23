@@ -12,6 +12,7 @@ function FormInput({
   min,
   step,
   rows = 4,
+  disabled = false,
 }) {
   const id = `field-${name}`;
 
@@ -25,6 +26,7 @@ function FormInput({
           onChange={onChange}
           placeholder={placeholder}
           required={required}
+          disabled={disabled}
           rows={rows}
           className="form-control"
         />
@@ -39,6 +41,7 @@ function FormInput({
           value={value}
           onChange={onChange}
           required={required}
+          disabled={disabled}
           className="form-control"
         >
           <option value="">Select {label.toLowerCase()}</option>
@@ -69,6 +72,7 @@ function FormInput({
         required={required}
         min={min}
         step={step}
+        disabled={disabled}
         className="form-control"
       />
     );

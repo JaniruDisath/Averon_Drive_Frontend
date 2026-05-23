@@ -31,6 +31,7 @@ function VehicleManagementPage() {
   const [vehicles, setVehicles] = useState([]);
   const [formData, setFormData] = useState(initialForm);
   const [editingId, setEditingId] = useState(null);
+  const [isVehicleModalOpen, setIsVehicleModalOpen] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
@@ -71,11 +72,24 @@ function VehicleManagementPage() {
       description: vehicle.description || "",
       active: vehicle.active,
     });
+    setIsVehicleModalOpen(true);
   };
 
   const resetForm = () => {
     setEditingId(null);
     setFormData(initialForm);
+  };
+
+  const openCreateModal = () => {
+    resetForm();
+    setError("");
+    setMessage("");
+    setIsVehicleModalOpen(true);
+  };
+
+  const closeVehicleModal = () => {
+    resetForm();
+    setIsVehicleModalOpen(false);
   };
 
   const handleSubmit = async (event) => {
@@ -91,7 +105,7 @@ function VehicleManagementPage() {
         await apiClient.post("/vehicles", formData);
         setMessage("Vehicle created successfully.");
       }
-      resetForm();
+      closeVehicleModal();
       loadVehicles();
     } catch (requestError) {
       setError(getErrorMessage(requestError, "Unable to save vehicle."));
@@ -149,60 +163,85 @@ function VehicleManagementPage() {
   ];
 
   return (
-    <DashboardLayout
-      title="Vehicle Management"
-      subtitle="Create, update, deactivate, and change fleet status from one place."
-    >
+    <DashboardLayout title="Vehicle Management">
       {message && <div className="alert success-alert">{message}</div>}
       {error && <div className="alert error-alert">{error}</div>}
+
+      <div className="toolbar-row dashboard-toolbar">
+        <span />
+        <button type="button" className="button primary-button" onClick={openCreateModal}>
+          <span className="material-symbols-outlined" aria-hidden="true">
+            add
+          </span>
+          Add New Vehicle
+        </button>
+      </div>
+
+      {isVehicleModalOpen && (
+        <div className="modal-overlay" role="presentation" onMouseDown={closeVehicleModal}>
+          <section
+            className="modal-card vehicle-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="vehicle-modal-title"
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            <div className="modal-header">
+              <div>
+                <h2 id="vehicle-modal-title">{editingId ? "Edit Vehicle" : "Add Vehicle"}</h2>
+              </div>
+              <button type="button" className="icon-button modal-close-button" aria-label="Close form" onClick={closeVehicleModal}>
+                <span className="material-symbols-outlined" aria-hidden="true">
+                  close
+                </span>
+              </button>
+            </div>
+
+            <form className="form-grid" onSubmit={handleSubmit}>
+              <FormInput label="Registration Number" name="registrationNumber" value={formData.registrationNumber} onChange={handleChange} required />
+              <FormInput label="Brand" name="brand" value={formData.brand} onChange={handleChange} required />
+              <FormInput label="Model" name="model" value={formData.model} onChange={handleChange} required />
+              <FormInput label="Vehicle Type" name="type" type="select" value={formData.type} onChange={handleChange} options={vehicleTypes} required />
+              <FormInput label="Fuel Type" name="fuelType" type="select" value={formData.fuelType} onChange={handleChange} options={fuelTypes} required />
+              <FormInput
+                label="Transmission"
+                name="transmission"
+                type="select"
+                value={formData.transmission}
+                onChange={handleChange}
+                options={transmissionTypes}
+                required
+              />
+              <FormInput label="Seating Capacity" name="seatingCapacity" type="number" value={formData.seatingCapacity} onChange={handleChange} required />
+              <FormInput label="Daily Rate" name="dailyRate" type="number" value={formData.dailyRate} onChange={handleChange} required />
+              <FormInput label="Status" name="status" type="select" value={formData.status} onChange={handleChange} options={vehicleStatuses} required />
+              <FormInput label="Image URL" name="imageUrl" value={formData.imageUrl} onChange={handleChange} />
+              <div className="form-full">
+                <FormInput label="Description" name="description" type="textarea" value={formData.description} onChange={handleChange} />
+              </div>
+              <div className="checkbox-row">
+                <input id="vehicle-active" name="active" type="checkbox" checked={formData.active} onChange={handleChange} />
+                <label htmlFor="vehicle-active">Vehicle is active</label>
+              </div>
+              <div className="button-row modal-actions">
+                <button type="submit" className="button primary-button">
+                  {editingId ? "Update Vehicle" : "Create Vehicle"}
+                </button>
+                <button type="button" className="button ghost-button" onClick={closeVehicleModal}>
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
 
       <section className="panel">
         <div className="section-header">
           <div>
-            <h2>{editingId ? "Edit Vehicle" : "Add Vehicle"}</h2>
-            <p>Use this form to maintain the rental fleet.</p>
+            <h2>Vehicles</h2>
           </div>
         </div>
-        <form className="form-grid" onSubmit={handleSubmit}>
-          <FormInput label="Registration Number" name="registrationNumber" value={formData.registrationNumber} onChange={handleChange} required />
-          <FormInput label="Brand" name="brand" value={formData.brand} onChange={handleChange} required />
-          <FormInput label="Model" name="model" value={formData.model} onChange={handleChange} required />
-          <FormInput label="Vehicle Type" name="type" type="select" value={formData.type} onChange={handleChange} options={vehicleTypes} required />
-          <FormInput label="Fuel Type" name="fuelType" type="select" value={formData.fuelType} onChange={handleChange} options={fuelTypes} required />
-          <FormInput
-            label="Transmission"
-            name="transmission"
-            type="select"
-            value={formData.transmission}
-            onChange={handleChange}
-            options={transmissionTypes}
-            required
-          />
-          <FormInput label="Seating Capacity" name="seatingCapacity" type="number" value={formData.seatingCapacity} onChange={handleChange} required />
-          <FormInput label="Daily Rate" name="dailyRate" type="number" value={formData.dailyRate} onChange={handleChange} required />
-          <FormInput label="Status" name="status" type="select" value={formData.status} onChange={handleChange} options={vehicleStatuses} required />
-          <FormInput label="Image URL" name="imageUrl" value={formData.imageUrl} onChange={handleChange} />
-          <div className="form-full">
-            <FormInput label="Description" name="description" type="textarea" value={formData.description} onChange={handleChange} />
-          </div>
-          <div className="checkbox-row">
-            <input id="vehicle-active" name="active" type="checkbox" checked={formData.active} onChange={handleChange} />
-            <label htmlFor="vehicle-active">Vehicle is active</label>
-          </div>
-          <div className="button-row">
-            <button type="submit" className="button primary-button">
-              {editingId ? "Update Vehicle" : "Create Vehicle"}
-            </button>
-            {editingId && (
-              <button type="button" className="button ghost-button" onClick={resetForm}>
-                Cancel Edit
-              </button>
-            )}
-          </div>
-        </form>
-      </section>
-
-      <section className="panel">
         <DataTable columns={columns} rows={vehicles} />
       </section>
     </DashboardLayout>
