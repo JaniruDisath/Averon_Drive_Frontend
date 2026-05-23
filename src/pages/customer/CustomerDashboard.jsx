@@ -41,22 +41,18 @@ function CustomerDashboard() {
   ];
 
   return (
-    <DashboardLayout
-      title="Customer Dashboard"
-      subtitle="Track upcoming reservations and review your booking history."
-    >
+    <DashboardLayout title="Customer Dashboard">
       <div className="summary-grid">
-        <SummaryCard title="Total Bookings" value={summary.total} caption="All reservations linked to your account" />
-        <SummaryCard title="Upcoming" value={summary.upcoming} caption="Trips starting today or later" />
-        <SummaryCard title="Active Rentals" value={summary.active} caption="Currently in progress" />
-        <SummaryCard title="Booking Value" value={formatCurrency(summary.spent)} caption="Total reservation amount" />
+        <SummaryCard title="Total Bookings" value={summary.total} />
+        <SummaryCard title="Upcoming" value={summary.upcoming} />
+        <SummaryCard title="Active Rentals" value={summary.active} />
+        <SummaryCard title="Booking Value" value={formatCurrency(summary.spent)} />
       </div>
 
       <section className="panel">
         <div className="section-header">
           <div>
             <h2>Recent Bookings</h2>
-            <p>Your latest reservations are shown below.</p>
           </div>
         </div>
         <DataTable columns={columns} rows={bookings.slice(0, 5)} />

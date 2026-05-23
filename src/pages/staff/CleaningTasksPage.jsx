@@ -61,10 +61,7 @@ function CleaningTasksPage() {
   ];
 
   return (
-    <DashboardLayout
-      title="Cleaning Tasks"
-      subtitle="Update assigned cleaning tasks and complete vehicle preparation work."
-    >
+    <DashboardLayout title="Cleaning Tasks">
       {error && <div className="alert error-alert">{error}</div>}
       <section className="panel">
         <DataTable columns={columns} rows={tasks} />

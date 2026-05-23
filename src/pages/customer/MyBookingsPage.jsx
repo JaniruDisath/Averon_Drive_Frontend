@@ -56,10 +56,7 @@ function MyBookingsPage() {
   ];
 
   return (
-    <DashboardLayout
-      title="My Bookings"
-      subtitle="View all customer bookings and cancel a pending or approved reservation."
-    >
+    <DashboardLayout title="My Bookings">
       {message && <div className="alert success-alert">{message}</div>}
       {error && <div className="alert error-alert">{error}</div>}
       <section className="panel">

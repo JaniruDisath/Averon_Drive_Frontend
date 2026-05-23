@@ -2,7 +2,7 @@ import { useAuth } from "../context/AuthContext";
 import { formatLabel } from "../utils/formatters";
 import Sidebar from "./Sidebar";
 
-function DashboardLayout({ title, subtitle, children }) {
+function DashboardLayout({ title, subtitle, action, children }) {
   const { user } = useAuth();
 
   return (
@@ -10,10 +10,6 @@ function DashboardLayout({ title, subtitle, children }) {
       <Sidebar />
       <div className="dashboard-main">
         <header className="dashboard-topbar">
-          <label className="dashboard-search">
-            <span className="material-symbols-outlined">search</span>
-            <input placeholder="Search bookings, vehicles, or users..." type="search" />
-          </label>
           <div className="dashboard-actions">
             <button className="icon-button" type="button" aria-label="Notifications">
               <span className="material-symbols-outlined">notifications</span>
@@ -28,8 +24,9 @@ function DashboardLayout({ title, subtitle, children }) {
           <div className="page-heading">
             <div>
               <h1>{title}</h1>
-              <p>{subtitle}</p>
+              {subtitle && <p>{subtitle}</p>}
             </div>
+            {action}
           </div>
           <section className="dashboard-content">{children}</section>
         </main>

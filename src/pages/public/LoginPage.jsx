@@ -35,17 +35,13 @@ function LoginPage() {
       <div className="auth-pane">
         <div className="auth-card">
           <div className="brand">
-            <span className="brand-mark">
-              <span className="material-symbols-outlined">directions_car</span>
-            </span>
+            <img className="brand-mark" src="/Logo.png" alt="" aria-hidden="true" />
             <div>
               <strong>Averon Drive</strong>
-              <small>Smart Car Rental Management</small>
             </div>
           </div>
 
           <h1>Sign in to your portal.</h1>
-          <p>Unified access for customers, front desk staff, mechanics, cleaners, managers, and owners.</p>
           {error && <div className="alert error-alert">{error}</div>}
 
           <form className="form-grid" onSubmit={handleSubmit}>
@@ -70,14 +66,7 @@ function LoginPage() {
       </div>
 
       <div className="auth-visual">
-        <img
-          src="https://images.unsplash.com/photo-1549921296-3a6b0f560c65?auto=format&fit=crop&w=1100&q=80"
-          alt="Premium vehicle in a modern garage"
-        />
-        <div className="auth-visual-copy">
-          <h2>Precision. Transparency. Momentum.</h2>
-          <p>Averon Drive connects premium customer booking with the operational discipline of an enterprise fleet terminal.</p>
-        </div>
+        <img className="auth-brand-stamp" src="/Branding.png" alt="" aria-hidden="true" />
       </div>
     </section>
   );

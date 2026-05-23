@@ -1,4 +1,15 @@
-export const vehicleTypes = ["SEDAN", "SUV", "HATCHBACK", "VAN", "LUXURY"];
+export const vehicleTypes = [
+  "SEDAN",
+  "SUV",
+  "HATCHBACK",
+  "VAN",
+  "LUXURY",
+  "LUXURY_SEDAN",
+  "PICKUP",
+  "ELECTRIC",
+  "MINI_MPV",
+  "ELECTRIC_SUV",
+];
 export const fuelTypes = ["PETROL", "DIESEL", "HYBRID", "ELECTRIC"];
 export const transmissionTypes = ["MANUAL", "AUTOMATIC"];
 export const vehicleStatuses = [
@@ -7,6 +18,7 @@ export const vehicleStatuses = [
   "UNDER_INSPECTION",
   "UNDER_CLEANING",
   "UNDER_MAINTENANCE",
+  "IN_SERVICE",
   "INACTIVE",
 ];
 export const bookingStatuses = [

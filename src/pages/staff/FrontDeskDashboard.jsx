@@ -77,21 +77,17 @@ function FrontDeskDashboard() {
   ];
 
   return (
-    <DashboardLayout
-      title="Front Desk Dashboard"
-      subtitle="Track pending online bookings and create walk-in reservations."
-    >
+    <DashboardLayout title="Front Desk Dashboard">
       <div className="summary-grid">
-        <SummaryCard title="Pending Bookings" value={pendingBookings.length} caption="Waiting for desk review" />
-        <SummaryCard title="Available Vehicles" value={vehicles.length} caption="Ready for reservation today" />
-        <SummaryCard title="Customers" value={users.length} caption="Registered customer accounts" />
+        <SummaryCard title="Pending Bookings" value={pendingBookings.length} />
+        <SummaryCard title="Available Vehicles" value={vehicles.length} />
+        <SummaryCard title="Customers" value={users.length} />
       </div>
 
       <section className="panel">
         <div className="section-header">
           <div>
             <h2>Create Walk-in Booking</h2>
-            <p>Front desk staff can place a reservation on behalf of a customer.</p>
           </div>
         </div>
 
@@ -138,7 +134,6 @@ function FrontDeskDashboard() {
         <div className="section-header">
           <div>
             <h2>Pending Online Bookings</h2>
-            <p>These reservations need attention from the front desk.</p>
           </div>
         </div>
         <DataTable columns={columns} rows={pendingBookings} />

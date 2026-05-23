@@ -65,7 +65,8 @@ function AppRoutes() {
       <Route element={<ProtectedRoute allowedRoles={["MANAGER", "ADMIN"]} />}>
         <Route path="/manager/dashboard" element={<ManagerDashboard />} />
         <Route path="/manager/vehicles" element={<VehicleManagementPage />} />
-        <Route path="/manager/users" element={<UserManagementPage />} />
+        <Route path="/manager/users" element={<UserManagementPage mode="staff" />} />
+        <Route path="/manager/customers" element={<UserManagementPage mode="customers" />} />
       </Route>
 
       <Route element={<ProtectedRoute allowedRoles={["MANAGER", "OWNER", "ADMIN"]} />}>

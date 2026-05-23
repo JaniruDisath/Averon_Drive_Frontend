@@ -3,7 +3,7 @@ function SummaryCard({ title, value, caption }) {
     <article className="summary-card">
       <span>{title}</span>
       <strong>{value}</strong>
-      <small>{caption}</small>
+      {caption && <small>{caption}</small>}
     </article>
   );
 }

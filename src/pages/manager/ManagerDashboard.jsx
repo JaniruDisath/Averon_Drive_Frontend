@@ -32,16 +32,13 @@ function ManagerDashboard() {
   }, []);
 
   return (
-    <DashboardLayout
-      title="Manager Dashboard"
-      subtitle="Quick overview of fleet availability, booking load, and pending work."
-    >
+    <DashboardLayout title="Manager Dashboard">
       <div className="summary-grid">
-        <SummaryCard title="Total Vehicles" value={dashboard.totalVehicles} caption="Fleet size in the system" />
-        <SummaryCard title="Available Vehicles" value={dashboard.availableVehicles} caption="Ready for immediate booking" />
-        <SummaryCard title="Active Bookings" value={dashboard.activeBookings} caption="Currently ongoing rentals" />
-        <SummaryCard title="Pending Approvals" value={dashboard.pendingApprovals} caption="Waiting for front desk action" />
-        <SummaryCard title="Maintenance Pending" value={dashboard.pendingMaintenance} caption="Open service work entries" />
+        <SummaryCard title="Total Vehicles" value={dashboard.totalVehicles} />
+        <SummaryCard title="Available Vehicles" value={dashboard.availableVehicles} />
+        <SummaryCard title="Active Bookings" value={dashboard.activeBookings} />
+        <SummaryCard title="Pending Approvals" value={dashboard.pendingApprovals} />
+        <SummaryCard title="Maintenance Pending" value={dashboard.pendingMaintenance} />
       </div>
     </DashboardLayout>
   );

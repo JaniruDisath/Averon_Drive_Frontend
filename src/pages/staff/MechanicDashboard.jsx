@@ -45,21 +45,17 @@ function MechanicDashboard() {
   ];
 
   return (
-    <DashboardLayout
-      title="Mechanic Dashboard"
-      subtitle="Review inspection activity and maintenance work already recorded."
-    >
+    <DashboardLayout title="Mechanic Dashboard">
       <div className="summary-grid">
-        <SummaryCard title="Inspections" value={summary.totalInspections} caption="All recorded inspection entries" />
-        <SummaryCard title="Maintenance Open" value={summary.pendingMaintenance} caption="Still waiting to be completed" />
-        <SummaryCard title="Maintenance Closed" value={summary.completedMaintenance} caption="Completed service records" />
+        <SummaryCard title="Inspections" value={summary.totalInspections} />
+        <SummaryCard title="Maintenance Open" value={summary.pendingMaintenance} />
+        <SummaryCard title="Maintenance Closed" value={summary.completedMaintenance} />
       </div>
 
       <section className="panel">
         <div className="section-header">
           <div>
             <h2>Recent Inspections</h2>
-            <p>Most recent pre-rental and post-return inspections.</p>
           </div>
         </div>
         <DataTable columns={columns} rows={inspections.slice(0, 6)} />

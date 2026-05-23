@@ -70,10 +70,7 @@ function BookingManagementPage() {
   ];
 
   return (
-    <DashboardLayout
-      title="Booking Management"
-      subtitle="Approve, reject, and progress the booking workflow."
-    >
+    <DashboardLayout title="Booking Management">
       {error && <div className="alert error-alert">{error}</div>}
       <section className="panel">
         <DataTable columns={columns} rows={bookings} />

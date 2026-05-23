@@ -98,10 +98,7 @@ function InspectionPage() {
   };
 
   return (
-    <DashboardLayout
-      title="Inspection and Maintenance"
-      subtitle="Record inspections and create maintenance entries from one page."
-    >
+    <DashboardLayout title="Inspection and Maintenance">
       {message && <div className="alert success-alert">{message}</div>}
       {error && <div className="alert error-alert">{error}</div>}
 
@@ -109,7 +106,6 @@ function InspectionPage() {
         <div className="section-header">
           <div>
             <h2>Create Inspection</h2>
-            <p>Log a pre-rental or post-return vehicle inspection.</p>
           </div>
         </div>
         <form className="form-grid" onSubmit={handleInspectionSubmit}>
@@ -178,7 +174,6 @@ function InspectionPage() {
         <div className="section-header">
           <div>
             <h2>Create Maintenance Record</h2>
-            <p>Log vehicle service work and update the maintenance status.</p>
           </div>
         </div>
         <form className="form-grid" onSubmit={handleMaintenanceSubmit}>

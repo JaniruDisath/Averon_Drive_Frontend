@@ -38,22 +38,18 @@ function ReportsPage() {
   }, []);
 
   return (
-    <DashboardLayout
-      title="Reports"
-      subtitle="Booking status, revenue summary, and vehicle utilization in simple report form."
-    >
+    <DashboardLayout title="Reports">
       <div className="summary-grid">
-        <SummaryCard title="Total Vehicles" value={dashboard?.totalVehicles || 0} caption="From dashboard summary" />
-        <SummaryCard title="Pending Approvals" value={dashboard?.pendingApprovals || 0} caption="Bookings waiting for action" />
-        <SummaryCard title="Booking Revenue" value={formatCurrency(revenue?.totalBookingRevenue)} caption="Reservation total value" />
-        <SummaryCard title="Paid Revenue" value={formatCurrency(revenue?.totalPaidAmount)} caption="Payments marked as paid" />
+        <SummaryCard title="Total Vehicles" value={dashboard?.totalVehicles || 0} />
+        <SummaryCard title="Pending Approvals" value={dashboard?.pendingApprovals || 0} />
+        <SummaryCard title="Booking Revenue" value={formatCurrency(revenue?.totalBookingRevenue)} />
+        <SummaryCard title="Paid Revenue" value={formatCurrency(revenue?.totalPaidAmount)} />
       </div>
 
       <section className="panel">
         <div className="section-header">
           <div>
             <h2>Booking Status Report</h2>
-            <p>Number of bookings in each workflow stage.</p>
           </div>
         </div>
         <DataTable
@@ -69,7 +65,6 @@ function ReportsPage() {
         <div className="section-header">
           <div>
             <h2>Revenue Summary</h2>
-            <p>Simple financial overview from bookings and payment records.</p>
           </div>
         </div>
         <div className="detail-grid">
@@ -92,7 +87,6 @@ function ReportsPage() {
         <div className="section-header">
           <div>
             <h2>Vehicle Utilization Report</h2>
-            <p>See which vehicles have the highest booking activity.</p>
           </div>
         </div>
         <DataTable

@@ -1,4 +1,4 @@
-import { NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 const linkMap = {
@@ -22,7 +22,8 @@ const linkMap = {
   MANAGER: [
     { label: "Dashboard", path: "/manager/dashboard", icon: "dashboard" },
     { label: "Vehicles", path: "/manager/vehicles", icon: "directions_car" },
-    { label: "Users", path: "/manager/users", icon: "badge" },
+    { label: "Staff", path: "/manager/users", icon: "badge" },
+    { label: "Customers", path: "/manager/customers", icon: "groups" },
     { label: "Reports", path: "/manager/reports", icon: "analytics" },
   ],
   OWNER: [
@@ -36,7 +37,8 @@ const linkMap = {
     { label: "Front Desk", path: "/staff/front-desk", icon: "approval" },
     { label: "Inspections", path: "/staff/inspections", icon: "fact_check" },
     { label: "Cleaning", path: "/staff/cleaning", icon: "cleaning_services" },
-    { label: "Users", path: "/manager/users", icon: "badge" },
+    { label: "Staff", path: "/manager/users", icon: "badge" },
+    { label: "Customers", path: "/manager/customers", icon: "groups" },
     { label: "Reports", path: "/manager/reports", icon: "analytics" },
   ],
 };
@@ -47,15 +49,13 @@ function Sidebar() {
 
   return (
     <aside className="sidebar">
-      <div className="sidebar-brand">
-        <div className="sidebar-brand-mark">
-          <span className="material-symbols-outlined">directions_car</span>
-        </div>
+      <Link to="/" className="sidebar-brand">
+        <img className="sidebar-brand-mark" src="/Logo.png" alt="" aria-hidden="true" />
         <div>
-          <strong>Averon Fleet</strong>
+          <strong>Averon Drive</strong>
           <small>{user?.role ? user.role.replaceAll("_", " ") : "Workspace"}</small>
         </div>
-      </div>
+      </Link>
       <nav className="sidebar-nav">
         {links.map((link) => (
           <NavLink key={link.path} to={link.path}>

@@ -43,15 +43,12 @@ function CleanerDashboard() {
   ];
 
   return (
-    <DashboardLayout
-      title="Cleaner Dashboard"
-      subtitle="Stay on top of assigned vehicle preparation tasks."
-    >
+    <DashboardLayout title="Cleaner Dashboard">
       <div className="summary-grid">
-        <SummaryCard title="Assigned Tasks" value={summary.total} caption="Total cleaning tasks visible to you" />
-        <SummaryCard title="Pending" value={summary.pending} caption="Waiting to be started" />
-        <SummaryCard title="In Progress" value={summary.inProgress} caption="Currently being handled" />
-        <SummaryCard title="Completed" value={summary.completed} caption="Finished preparation tasks" />
+        <SummaryCard title="Assigned Tasks" value={summary.total} />
+        <SummaryCard title="Pending" value={summary.pending} />
+        <SummaryCard title="In Progress" value={summary.inProgress} />
+        <SummaryCard title="Completed" value={summary.completed} />
       </div>
 
       <section className="panel">
